@@ -2,10 +2,13 @@ package config
 
 import (
 	"fmt"
-	"gopkg.in/yaml.v3"
 	"os"
 	"strconv"
 	"time"
+
+	"gopkg.in/yaml.v3"
+
+	"github.com/acme/multipath-quic-relay/pkg/errors"
 )
 
 type Config struct {
@@ -24,10 +27,10 @@ func Load(path string) (Config, error) {
 	if path != "" {
 		b, e := os.ReadFile(path)
 		if e != nil {
-			return c, fmt.Errorf("load config: %v", e)
+			return c, errors.New(errors.Classify(e), "config.load", e)
 		}
 		if e = yaml.Unmarshal(b, &c); e != nil {
-			return c, fmt.Errorf("parse config: %v", e)
+			return c, errors.New(errors.Invalid, "config.parse", e)
 		}
 	}
 	if v := os.Getenv("RELAY_HTTP_ADDR"); v != "" {
@@ -39,12 +42,12 @@ func Load(path string) (Config, error) {
 	if v := os.Getenv("RELAY_READ_TIMEOUT"); v != "" {
 		n, e := strconv.Atoi(v)
 		if e != nil {
-			return c, fmt.Errorf("parse relay read timeout: %v", e)
+			return c, errors.New(errors.Invalid, "config.parse", e)
 		}
 		c.ReadTimeout = time.Duration(n) * time.Second
 	}
 	if c.HTTPAddr == "" || c.UDPAddr == "" {
-		return c, fmt.Errorf("addresses must not be empty")
+		return c, errors.New(errors.Invalid, "config.validate", fmt.Errorf("addresses must not be empty"))
 	}
 	return c, nil
 }

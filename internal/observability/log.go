@@ -5,6 +5,8 @@ import (
 	"log"
 	"os"
 	"time"
+
+	"github.com/acme/multipath-quic-relay/pkg/errors"
 )
 
 type Logger struct{ l *log.Logger }
@@ -19,8 +21,22 @@ func (x *Logger) Event(level, msg string, fields map[string]any) {
 	x.l.Print(string(b))
 }
 func (x *Logger) Level(err error) string {
-	if err == os.ErrNotExist {
+	if err == nil {
+		return "info"
+	}
+	if os.IsNotExist(err) {
 		return "warn"
 	}
-	return "error"
+	switch errors.Classify(err) {
+	case errors.NotFound:
+		return "warn"
+	case errors.Conflict:
+		return "warn"
+	case errors.Exhausted:
+		return "warn"
+	case errors.Invalid, errors.Unsupported:
+		return "error"
+	default:
+		return "error"
+	}
 }

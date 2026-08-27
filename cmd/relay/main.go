@@ -2,22 +2,30 @@ package main
 
 import (
 	"context"
-	"errors"
-	"github.com/acme/multipath-quic-relay/internal/application"
-	"github.com/acme/multipath-quic-relay/internal/config"
-	"github.com/acme/multipath-quic-relay/internal/observability"
-	httptransport "github.com/acme/multipath-quic-relay/internal/transport/http"
+	stderrors "errors"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+
+	"github.com/acme/multipath-quic-relay/internal/application"
+	"github.com/acme/multipath-quic-relay/internal/config"
+	"github.com/acme/multipath-quic-relay/internal/observability"
+	httptransport "github.com/acme/multipath-quic-relay/internal/transport/http"
+	"github.com/acme/multipath-quic-relay/pkg/errors"
 )
 
 func main() {
 	cfg, e := config.Load(os.Getenv("RELAY_CONFIG"))
 	if e != nil {
-		panic(e)
+		var cerr *errors.Error
+		if !stderrors.As(e, &cerr) {
+			cerr = errors.New(errors.Classify(e), "startup", e)
+		}
+		log := observability.New()
+		log.Event(log.Level(e), "startup_failed", map[string]any{"kind": cerr.Kind, "op": cerr.Op, "error": e.Error()})
+		os.Exit(1)
 	}
 	log := observability.New()
 	app := application.New()
@@ -26,8 +34,8 @@ func main() {
 	defer stop()
 	go func() {
 		log.Event("info", "http_started", map[string]any{"addr": cfg.HTTPAddr})
-		if e := srv.ListenAndServe(); e != nil && !errors.Is(e, http.ErrServerClosed) {
-			log.Event("error", "http_failed", map[string]any{"error": e.Error()})
+		if e := srv.ListenAndServe(); e != nil && !stderrors.Is(e, http.ErrServerClosed) {
+			log.Event(log.Level(e), "http_failed", map[string]any{"kind": errors.Classify(e), "op": "http.listen", "error": e.Error()})
 			stop()
 		}
 	}()
