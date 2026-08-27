@@ -1,0 +1,10 @@
+syntax = "proto3";
+package relay.v1;
+option go_package = "github.com/acme/multipath-quic-relay/api/proto;relayv1";
+service Relay { rpc Open(OpenRequest) returns (Connection); rpc Migrate(MigrationRequest) returns (MigrationReply); rpc ReportPath(PathReport) returns (Ack); }
+message OpenRequest { string tenant_id = 1; }
+message Connection { string id = 1; string tenant_id = 2; string state = 3; }
+message MigrationRequest { string connection_id = 1; string path_id = 2; uint64 fencing = 3; }
+message MigrationReply { string previous_path = 1; }
+message PathReport { string path_id = 1; uint64 rtt_micros = 2; double loss = 3; uint64 cwnd = 4; }
+message Ack { bool accepted = 1; string error = 2; }
