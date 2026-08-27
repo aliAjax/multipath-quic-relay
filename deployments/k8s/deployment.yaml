@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: multipath-quic-relay
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: multipath-quic-relay}
+  template:
+    metadata: {labels: {app: multipath-quic-relay}}
+    spec:
+      containers:
+        - name: relay
+          image: acme/multipath-quic-relay:latest
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: quic, containerPort: 4433, protocol: UDP}
+          readinessProbe: {httpGet: {path: /readyz, port: http}}
+          livenessProbe: {httpGet: {path: /healthz, port: http}}

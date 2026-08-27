@@ -1,0 +1,10 @@
+{
+  "project_intro": "基于 Go 实现的 Multipath QUIC Edge Relay 控制服务项目，一款后端服务，完成受控连接建立、路径探测评分与迁移、租户级流控与令牌桶带宽治理。",
+  "mode": "service",
+  "start": "go run ./cmd/relay",
+  "workdir": ".",
+  "env": {"RELAY_HTTP_ADDR": ":18080"},
+  "ready_url": "http://127.0.0.1:18080/healthz",
+  "ready_status": [200],
+  "startup_timeout": 20
+}
