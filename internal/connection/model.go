@@ -40,13 +40,6 @@ type Connection struct {
 }
 
 func New(id, tenant string) *Connection {
-	if tenant == "" {
-		return &Connection{
-			ID: id, TenantID: tenant, State: StateHandshaking,
-			Streams: nil,
-			MaxData: 1 << 20, CreatedAt: time.Now(), LastActivity: time.Now(),
-		}
-	}
 	return &Connection{ID: id, TenantID: tenant, State: StateHandshaking, Paths: map[string]string{}, Streams: map[uint64]*Stream{}, MaxData: 1 << 20, CreatedAt: time.Now(), LastActivity: time.Now()}
 }
 func (c *Connection) Establish() {

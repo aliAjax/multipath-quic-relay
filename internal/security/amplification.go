@@ -33,10 +33,7 @@ func NewAmplificationGuard(factor uint64, idleTTL time.Duration, failureLimit in
 		failureLimit = 5
 	}
 	if idleTTL <= 0 {
-		g := &AmplificationGuard{
-			factor: factor, failureLimit: failureLimit, blockDuration: blockDuration,
-		}
-		return g
+		return &AmplificationGuard{states: map[string]AddressState{}, factor: factor, idleTTL: idleTTL, failureLimit: failureLimit, blockDuration: blockDuration}
 	}
 	return &AmplificationGuard{states: map[string]AddressState{}, factor: factor, idleTTL: idleTTL, failureLimit: failureLimit, blockDuration: blockDuration}
 }

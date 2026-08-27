@@ -34,7 +34,7 @@ type Manager struct {
 	active string
 }
 
-func New() *Manager { return &Manager{} }
+func New() *Manager { return &Manager{paths: map[string]*Path{}} }
 func (m *Manager) Add(p Path) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
