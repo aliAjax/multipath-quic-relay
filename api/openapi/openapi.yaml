@@ -1,0 +1,30 @@
+openapi: 3.0.3
+info:
+  title: Multipath QUIC Edge Relay API
+  version: 1.0.0
+paths:
+  /healthz:
+    get:
+      responses: {'200': {description: healthy}}
+  /readyz:
+    get:
+      responses: {'200': {description: ready}}
+  /api/v1/connections:
+    get:
+      responses: {'200': {description: connection snapshots}}
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/OpenConnection'}}}}
+      responses: {'201': {description: opened}, '429': {description: quota rejected}}
+  /api/v1/paths:
+    get:
+      responses: {'200': {description: paths}}
+    post:
+      responses: {'201': {description: created}, '409': {description: conflict}}
+  /api/v1/quotas:
+    get:
+      responses: {'200': {description: quotas}}
+    post:
+      responses: {'201': {description: configured}}
+components:
+  schemas:
+    OpenConnection: {type: object, required: [tenant_id], properties: {tenant_id: {type: string}}}
