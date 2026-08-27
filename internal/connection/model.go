@@ -94,3 +94,8 @@ func (c *Connection) Snapshot() map[string]any {
 	defer c.mu.RUnlock()
 	return map[string]any{"id": c.ID, "tenant_id": c.TenantID, "state": c.State, "streams": len(c.Streams), "used_data": c.UsedData, "max_data": c.MaxData, "last_activity": c.LastActivity, "fencing": c.Fencing}
 }
+func (c *Connection) StreamCount() int {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return len(c.Streams)
+}

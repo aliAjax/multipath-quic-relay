@@ -3,6 +3,7 @@ package httptransport
 import (
 	"encoding/json"
 	"github.com/acme/multipath-quic-relay/internal/application"
+	"github.com/acme/multipath-quic-relay/internal/connection"
 	"github.com/acme/multipath-quic-relay/internal/pathmanager"
 	"github.com/acme/multipath-quic-relay/internal/qos"
 	"net/http"
@@ -32,7 +33,8 @@ func (s *Server) connections(w http.ResponseWriter, r *http.Request) {
 		conns := s.App.Repo.ListConnections()
 		out := make([]map[string]any, 0, len(conns))
 		for _, c := range conns {
-			out = append(out, map[string]any{"id": c.ID, "tenant_id": c.TenantID, "state": string(c.State), "streams": len(c.Streams)})
+			snap := c.Snapshot()
+			out = append(out, map[string]any{"id": snap["id"], "tenant_id": snap["tenant_id"], "state": string(snap["state"].(connection.State)), "streams": snap["streams"]})
 		}
 		write(w, 200, out)
 	case http.MethodPost:

@@ -33,7 +33,7 @@ func (s *Service) OpenConnection(tenant string) (*connection.Connection, error) 
 }
 func (s *Service) auditConnections() {
 	for _, c := range s.Repo.ListConnections() {
-		_ = len(c.Streams)
+		_ = c.StreamCount()
 	}
 }
 func (s *Service) AddPath(p pathmanager.Path) error {
