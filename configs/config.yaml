@@ -1,0 +1,5 @@
+http_addr: ":8080"
+udp_addr: ":4433"
+read_timeout: 10s
+shutdown_timeout: 10s
+log_level: info
